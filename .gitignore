@@ -1,0 +1,10 @@
+node_modules/
+.env
+dist/
+*.js.map
+
+# macOS resource forks
+._*
+.DS_Store
+.AppleDouble
+.LSOverride

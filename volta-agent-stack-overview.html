@@ -1,0 +1,1299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Volta AI Agent Stack — Overview for Matt</title>
+  <style>
+    :root {
+      --navy: #0f172a;
+      --navy-mid: #1e293b;
+      --navy-light: #334155;
+      --orange: #f97316;
+      --orange-light: #fb923c;
+      --orange-glow: rgba(249,115,22,0.15);
+      --slate: #64748b;
+      --slate-light: #94a3b8;
+      --white: #f8fafc;
+      --green: #22c55e;
+      --green-dim: rgba(34,197,94,0.12);
+      --amber: #f59e0b;
+      --amber-dim: rgba(245,158,11,0.12);
+      --red: #ef4444;
+      --red-dim: rgba(239,68,68,0.12);
+      --blue: #3b82f6;
+      --blue-dim: rgba(59,130,246,0.12);
+      --purple: #a855f7;
+      --purple-dim: rgba(168,85,247,0.12);
+      --teal: #14b8a6;
+      --teal-dim: rgba(20,184,166,0.12);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--navy);
+      color: var(--white);
+      font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', sans-serif;
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: var(--navy); }
+    ::-webkit-scrollbar-thumb { background: var(--navy-light); border-radius: 3px; }
+
+    /* NAV */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      background: rgba(15,23,42,0.95);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      padding: 0 2rem;
+      display: flex; align-items: center; justify-content: space-between;
+      height: 58px;
+    }
+    .nav-brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 0.92rem; letter-spacing: -0.01em; }
+    .nav-brand .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--orange); animation: pulse-dot 2s infinite; }
+    @keyframes pulse-dot { 0%,100%{opacity:1} 50%{opacity:0.4} }
+    .nav-links { display: flex; gap: 1.5rem; }
+    .nav-links a { color: var(--slate-light); font-size: 0.8rem; font-weight: 500; text-decoration: none; transition: color 0.2s; }
+    .nav-links a:hover { color: var(--white); }
+    .nav-badge { background: var(--orange-glow); color: var(--orange); border: 1px solid rgba(249,115,22,0.3); padding: 4px 12px; border-radius: 20px; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.05em; }
+
+    /* LAYOUT */
+    .section { max-width: 1100px; margin: 0 auto; padding: 90px 2rem 60px; }
+    .section:first-of-type { padding-top: 130px; }
+    .hr { height: 1px; background: rgba(255,255,255,0.06); }
+    .eyebrow { text-transform: uppercase; letter-spacing: 0.12em; font-size: 0.68rem; font-weight: 700; color: var(--orange); margin-bottom: 10px; }
+    .section-title { font-size: clamp(1.8rem, 3.5vw, 2.5rem); font-weight: 800; letter-spacing: -0.03em; margin-bottom: 0.75rem; line-height: 1.15; }
+    .section-sub { color: var(--slate-light); font-size: 0.95rem; max-width: 620px; line-height: 1.75; margin-bottom: 2.5rem; }
+
+    /* HERO */
+    .hero { text-align: center; padding: 150px 2rem 70px; max-width: 920px; margin: 0 auto; }
+    .hero h1 {
+      font-size: clamp(2.6rem, 6vw, 4.6rem); font-weight: 800; line-height: 1.08;
+      letter-spacing: -0.03em;
+      background: linear-gradient(135deg, #f8fafc 0%, #94a3b8 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+      margin-bottom: 1.4rem;
+    }
+    .hero h1 span {
+      background: linear-gradient(135deg, var(--orange) 0%, #fbbf24 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    }
+    .hero-sub { font-size: 1.15rem; color: var(--slate-light); max-width: 600px; margin: 0 auto 2.5rem; line-height: 1.75; }
+    .hero-divider { width: 60px; height: 3px; background: var(--orange); border-radius: 2px; margin: 2.5rem auto; }
+    .hero-stats { display: flex; justify-content: center; gap: 3rem; flex-wrap: wrap; margin-top: 2.5rem; }
+    .hero-stat { text-align: center; }
+    .hero-stat .num { display: block; font-size: 2.4rem; font-weight: 800; letter-spacing: -0.04em; color: var(--orange); line-height: 1; }
+    .hero-stat .lbl { font-size: 0.75rem; color: var(--slate); text-transform: uppercase; letter-spacing: 0.08em; margin-top: 5px; }
+
+    /* VELOCITY TICKER */
+    .velocity-bar {
+      background: var(--navy-mid); border-top: 1px solid rgba(255,255,255,0.06);
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      padding: 10px 0; overflow: hidden; white-space: nowrap;
+      position: relative; margin-top: -1px;
+    }
+    .velocity-ticker { display: inline-flex; gap: 2.5rem; animation: ticker 40s linear infinite; }
+    @keyframes ticker { 0%{transform:translateX(0)} 100%{transform:translateX(-50%)} }
+    .velocity-item { display: flex; align-items: center; gap: 8px; font-size: 0.78rem; color: var(--slate-light); flex-shrink: 0; }
+    .velocity-item .vi-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+    .velocity-item .vi-dot.green { background: var(--green); }
+    .velocity-item .vi-dot.orange { background: var(--orange); }
+    .velocity-item .vi-dot.blue { background: var(--blue); }
+    .velocity-item .vi-dot.purple { background: var(--purple); }
+    .velocity-item strong { color: var(--white); }
+
+    /* PROBLEM */
+    .problem-card {
+      background: linear-gradient(135deg, rgba(249,115,22,0.08) 0%, rgba(251,146,60,0.04) 100%);
+      border: 1px solid rgba(249,115,22,0.2);
+      border-radius: 20px; padding: 3rem;
+      display: grid; grid-template-columns: 1fr 1.6fr; gap: 3rem; align-items: center;
+      position: relative; overflow: hidden;
+    }
+    .problem-card::before {
+      content: ''; position: absolute; top: -60px; right: -60px; width: 220px; height: 220px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(249,115,22,0.1) 0%, transparent 70%);
+    }
+    .big-number { font-size: 6.5rem; font-weight: 900; line-height: 1; letter-spacing: -0.06em;
+      background: linear-gradient(135deg, var(--orange) 0%, #fbbf24 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+    .big-number-label { font-size: 1rem; color: var(--slate-light); margin-top: 4px; }
+    .problem-text h3 { font-size: 1.4rem; font-weight: 700; margin-bottom: 0.9rem; letter-spacing: -0.02em; }
+    .problem-text p { color: var(--slate-light); line-height: 1.75; margin-bottom: 0.9rem; font-size: 0.9rem; }
+
+    /* SPEED GRID */
+    .speed-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin-top: 2rem; }
+    .speed-card {
+      background: var(--navy-mid); border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 14px; padding: 1.25rem; text-align: center;
+      transition: border-color 0.2s, transform 0.2s;
+    }
+    .speed-card:hover { border-color: rgba(249,115,22,0.3); transform: translateY(-2px); }
+    .speed-icon { font-size: 1.6rem; margin-bottom: 8px; }
+    .speed-time { font-size: 1.4rem; font-weight: 800; letter-spacing: -0.03em; color: var(--orange); line-height: 1; margin-bottom: 4px; }
+    .speed-label { font-size: 0.75rem; color: var(--slate-light); line-height: 1.4; }
+
+    /* CARDS */
+    .card { background: var(--navy-mid); border: 1px solid rgba(255,255,255,0.07); border-radius: 16px; padding: 1.75rem; transition: border-color 0.2s, transform 0.2s; }
+    .card:hover { border-color: rgba(249,115,22,0.2); transform: translateY(-2px); }
+
+    /* ARCHITECTURE */
+    .arch-container { display: flex; flex-direction: column; gap: 4px; margin-top: 2rem; }
+    .arch-layer { border-radius: 14px; padding: 1.3rem 1.8rem; display: flex; align-items: center; justify-content: space-between; cursor: pointer; transition: all 0.25s; position: relative; overflow: hidden; }
+    .arch-layer::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; }
+    .arch-layer.l4 { background: rgba(168,85,247,0.08); border: 1px solid rgba(168,85,247,0.2); }
+    .arch-layer.l4::before { background: var(--purple); }
+    .arch-layer.l3 { background: rgba(249,115,22,0.07); border: 1px solid rgba(249,115,22,0.18); }
+    .arch-layer.l3::before { background: var(--orange); }
+    .arch-layer.l2 { background: rgba(59,130,246,0.07); border: 1px solid rgba(59,130,246,0.18); }
+    .arch-layer.l2::before { background: var(--blue); }
+    .arch-layer.l1 { background: rgba(34,197,94,0.07); border: 1px solid rgba(34,197,94,0.18); }
+    .arch-layer.l1::before { background: var(--green); }
+    .arch-layer:hover { transform: scaleX(1.003); }
+    .arch-layer-content { flex: 1; }
+    .arch-layer-num { font-size: 0.62rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.15em; margin-bottom: 3px; }
+    .arch-layer.l4 .arch-layer-num { color: var(--purple); }
+    .arch-layer.l3 .arch-layer-num { color: var(--orange); }
+    .arch-layer.l2 .arch-layer-num { color: var(--blue); }
+    .arch-layer.l1 .arch-layer-num { color: var(--green); }
+    .arch-layer-title { font-size: 0.95rem; font-weight: 700; letter-spacing: -0.01em; }
+    .arch-layer-desc { font-size: 0.8rem; color: var(--slate-light); margin-top: 2px; }
+    .arch-layer-badge { font-size: 0.7rem; font-weight: 600; padding: 3px 10px; border-radius: 20px; white-space: nowrap; }
+    .arch-layer.l4 .arch-layer-badge { background: var(--purple-dim); color: var(--purple); }
+    .arch-layer.l3 .arch-layer-badge { background: var(--orange-glow); color: var(--orange); }
+    .arch-layer.l2 .arch-layer-badge { background: var(--blue-dim); color: var(--blue); }
+    .arch-layer.l1 .arch-layer-badge { background: var(--green-dim); color: var(--green); }
+    .arch-arrow { text-align: center; color: var(--slate); font-size: 1rem; padding: 2px 0; }
+    .arch-detail { display: none; background: var(--navy); border: 1px solid rgba(255,255,255,0.06); border-radius: 10px; padding: 1.1rem 1.5rem; margin-top: 4px; font-size: 0.83rem; color: var(--slate-light); line-height: 1.7; }
+    .arch-detail.open { display: block; }
+
+    /* AUTONOMOUS ACTIONS — NEW SECTION */
+    .action-channel-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-bottom: 2rem; }
+    .channel-card {
+      border-radius: 16px; padding: 1.5rem;
+      border: 1px solid; position: relative; overflow: hidden;
+    }
+    .channel-card.email { background: rgba(59,130,246,0.06); border-color: rgba(59,130,246,0.2); }
+    .channel-card.sms { background: rgba(34,197,94,0.06); border-color: rgba(34,197,94,0.2); }
+    .channel-card.voice { background: rgba(249,115,22,0.06); border-color: rgba(249,115,22,0.2); }
+    .channel-card.update { background: rgba(168,85,247,0.06); border-color: rgba(168,85,247,0.2); }
+    .channel-card.feedback { background: rgba(20,184,166,0.06); border-color: rgba(20,184,166,0.2); }
+    .channel-card.dash { background: rgba(245,158,11,0.06); border-color: rgba(245,158,11,0.2); }
+    .channel-icon { font-size: 1.8rem; margin-bottom: 10px; }
+    .channel-title { font-size: 0.9rem; font-weight: 700; margin-bottom: 4px; }
+    .channel-card.email .channel-title { color: var(--blue); }
+    .channel-card.sms .channel-title { color: var(--green); }
+    .channel-card.voice .channel-title { color: var(--orange); }
+    .channel-card.update .channel-title { color: var(--purple); }
+    .channel-card.feedback .channel-title { color: var(--teal); }
+    .channel-card.dash .channel-title { color: var(--amber); }
+    .channel-desc { font-size: 0.78rem; color: var(--slate-light); line-height: 1.6; margin-bottom: 10px; }
+    .channel-actions { display: flex; flex-direction: column; gap: 4px; }
+    .channel-action { font-size: 0.74rem; color: var(--slate-light); padding-left: 14px; position: relative; }
+    .channel-action::before { content: '→'; position: absolute; left: 0; color: var(--slate); }
+    .channel-speed { position: absolute; top: 12px; right: 14px; font-size: 0.68rem; font-weight: 700; padding: 2px 8px; border-radius: 4px; }
+    .channel-card.email .channel-speed { background: rgba(59,130,246,0.15); color: var(--blue); }
+    .channel-card.sms .channel-speed { background: rgba(34,197,94,0.15); color: var(--green); }
+    .channel-card.voice .channel-speed { background: rgba(249,115,22,0.15); color: var(--orange); }
+    .channel-card.update .channel-speed { background: rgba(168,85,247,0.15); color: var(--purple); }
+    .channel-card.feedback .channel-speed { background: rgba(20,184,166,0.15); color: var(--teal); }
+    .channel-card.dash .channel-speed { background: rgba(245,158,11,0.15); color: var(--amber); }
+
+    /* DAY-IN-LIFE TIMELINE */
+    .timeline { position: relative; padding-left: 90px; }
+    .timeline-line { position: absolute; left: 56px; top: 0; bottom: 0; width: 2px; background: linear-gradient(to bottom, var(--orange), rgba(249,115,22,0.15)); }
+    .tl-item { position: relative; margin-bottom: 1.5rem; }
+    .tl-time { position: absolute; left: -90px; top: 2px; font-size: 0.72rem; font-weight: 700; color: var(--orange); width: 80px; text-align: right; font-family: 'SF Mono', 'Fira Code', monospace; }
+    .tl-dot { position: absolute; left: -38px; top: 6px; width: 12px; height: 12px; border-radius: 50%; border: 2px solid; }
+    .tl-dot.auto { background: var(--green); border-color: var(--green); box-shadow: 0 0 10px rgba(34,197,94,0.4); }
+    .tl-dot.agent { background: var(--blue); border-color: var(--blue); }
+    .tl-dot.escalate { background: var(--red); border-color: var(--red); }
+    .tl-dot.queue { background: var(--amber); border-color: var(--amber); }
+    .tl-body { background: var(--navy-mid); border: 1px solid rgba(255,255,255,0.07); border-radius: 12px; padding: 1rem 1.25rem; }
+    .tl-agent { font-size: 0.65rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.12em; margin-bottom: 4px; }
+    .tl-dot.auto ~ .tl-body .tl-agent { color: var(--green); }
+    .tl-dot.agent ~ .tl-body .tl-agent { color: var(--blue); }
+    .tl-dot.escalate ~ .tl-body .tl-agent { color: var(--red); }
+    .tl-dot.queue ~ .tl-body .tl-agent { color: var(--amber); }
+    .tl-event { font-size: 0.88rem; font-weight: 600; margin-bottom: 3px; }
+    .tl-desc { font-size: 0.8rem; color: var(--slate-light); line-height: 1.55; }
+    .tl-output {
+      margin-top: 8px; display: flex; flex-wrap: wrap; gap: 6px;
+    }
+    .tl-chip {
+      font-size: 0.7rem; padding: 2px 10px; border-radius: 20px; font-weight: 600;
+    }
+    .tl-chip.email { background: rgba(59,130,246,0.15); color: var(--blue); }
+    .tl-chip.sms { background: rgba(34,197,94,0.15); color: var(--green); }
+    .tl-chip.voice { background: rgba(249,115,22,0.15); color: var(--orange); }
+    .tl-chip.db { background: rgba(168,85,247,0.15); color: var(--purple); }
+    .tl-chip.brief { background: rgba(245,158,11,0.15); color: var(--amber); }
+    .tl-chip.flag { background: rgba(239,68,68,0.15); color: var(--red); }
+    .tl-chip.auto { background: rgba(34,197,94,0.12); color: var(--green); }
+    .tl-speed { float: right; font-size: 0.68rem; color: var(--orange); font-weight: 700; }
+
+    /* AGENTS TABS */
+    .agents-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 1.5rem; }
+    .agent-tab { padding: 6px 14px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.1); background: transparent; color: var(--slate-light); font-size: 0.78rem; font-weight: 600; cursor: pointer; transition: all 0.2s; }
+    .agent-tab.active, .agent-tab:hover { background: var(--orange); color: #fff; border-color: var(--orange); }
+    .agent-panel { display: none; }
+    .agent-panel.active { display: block; }
+    .agent-card { background: var(--navy-mid); border: 1px solid rgba(255,255,255,0.07); border-radius: 16px; padding: 1.75rem; display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; align-items: start; }
+    .agent-card-left h3 { font-size: 1.25rem; font-weight: 700; margin-bottom: 4px; letter-spacing: -0.02em; }
+    .agent-trigger { font-size: 0.75rem; color: var(--orange); font-weight: 600; margin-bottom: 0.9rem; }
+    .agent-desc { color: var(--slate-light); font-size: 0.87rem; line-height: 1.7; margin-bottom: 1.1rem; }
+    .agent-rules { display: flex; flex-direction: column; gap: 7px; }
+    .agent-rule { display: flex; align-items: flex-start; gap: 9px; font-size: 0.8rem; color: var(--slate-light); }
+    .agent-rule .rule-icon { flex-shrink: 0; margin-top: 1px; }
+    .agent-rule.never .rule-icon { color: var(--red); }
+    .agent-rule.always .rule-icon { color: var(--green); }
+    .output-box { background: var(--navy); border: 1px solid rgba(255,255,255,0.06); border-radius: 10px; padding: 1.2rem; }
+    .output-box h4 { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.12em; color: var(--slate); margin-bottom: 10px; }
+    .output-item { display: flex; align-items: flex-start; gap: 7px; font-size: 0.8rem; color: var(--slate-light); padding: 5px 0; border-bottom: 1px solid rgba(255,255,255,0.04); }
+    .output-item:last-child { border-bottom: none; }
+    .output-item::before { content: '→'; color: var(--orange); flex-shrink: 0; margin-top: 1px; }
+    .action-chips { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 5px; }
+    .action-chip { font-size: 0.68rem; font-weight: 600; padding: 2px 9px; border-radius: 12px; }
+    .action-chip.email { background: rgba(59,130,246,0.15); color: var(--blue); }
+    .action-chip.sms { background: rgba(34,197,94,0.15); color: var(--green); }
+    .action-chip.voice { background: rgba(249,115,22,0.15); color: var(--orange); }
+    .action-chip.db { background: rgba(168,85,247,0.15); color: var(--purple); }
+    .action-chip.brief { background: rgba(245,158,11,0.15); color: var(--amber); }
+
+    /* ROUTER */
+    .router-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.1rem; }
+    .router-tier { border-radius: 14px; padding: 1.4rem; }
+    .router-tier.autonomous { background: var(--green-dim); border: 1px solid rgba(34,197,94,0.2); }
+    .router-tier.queue { background: var(--amber-dim); border: 1px solid rgba(245,158,11,0.2); }
+    .router-tier.interrupt { background: var(--red-dim); border: 1px solid rgba(239,68,68,0.2); }
+    .router-tier.hardstop { background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1); }
+    .router-tier-header { display: flex; align-items: center; gap: 9px; margin-bottom: 0.9rem; }
+    .router-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+    .router-tier.autonomous .router-dot { background: var(--green); }
+    .router-tier.queue .router-dot { background: var(--amber); }
+    .router-tier.interrupt .router-dot { background: var(--red); }
+    .router-tier.hardstop .router-dot { background: var(--slate); }
+    .router-tier h4 { font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; }
+    .router-tier.autonomous h4 { color: var(--green); }
+    .router-tier.queue h4 { color: var(--amber); }
+    .router-tier.interrupt h4 { color: var(--red); }
+    .router-tier.hardstop h4 { color: var(--slate-light); }
+    .router-items { list-style: none; display: flex; flex-direction: column; gap: 4px; }
+    .router-items li { font-size: 0.8rem; color: var(--slate-light); padding-left: 13px; position: relative; }
+    .router-items li::before { content: '·'; position: absolute; left: 0; color: var(--slate); }
+    .router-principle { background: var(--orange-glow); border: 1px solid rgba(249,115,22,0.2); border-radius: 12px; padding: 1.1rem 1.4rem; margin-top: 1.4rem; font-size: 0.87rem; color: var(--white); line-height: 1.6; font-style: italic; }
+    .router-principle strong { color: var(--orange); font-style: normal; }
+
+    /* MILESTONES */
+    .milestone-track { position: relative; padding: 1.5rem 0; }
+    .milestone-line { position: absolute; left: 23px; top: 0; bottom: 0; width: 2px; background: linear-gradient(to bottom, var(--orange) 0%, rgba(249,115,22,0.15) 100%); }
+    .milestone-item { display: flex; gap: 1.5rem; margin-bottom: 1.75rem; position: relative; }
+    .milestone-dot { width: 46px; height: 46px; border-radius: 50%; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 1rem; font-weight: 800; z-index: 1; border: 2px solid rgba(255,255,255,0.1); }
+    .milestone-dot.active { background: var(--orange); border-color: var(--orange); box-shadow: 0 0 20px var(--orange-glow); }
+    .milestone-dot.future { background: var(--navy-mid); border-color: rgba(255,255,255,0.15); color: var(--slate); }
+    .milestone-body { flex: 1; }
+    .milestone-header { display: flex; align-items: center; gap: 10px; margin-bottom: 4px; }
+    .milestone-header h4 { font-size: 0.97rem; font-weight: 700; letter-spacing: -0.01em; }
+    .milestone-gate { font-size: 0.68rem; font-family: 'SF Mono', 'Fira Code', monospace; background: var(--navy); border: 1px solid rgba(255,255,255,0.1); padding: 2px 7px; border-radius: 4px; color: var(--slate-light); }
+    .milestone-target { font-size: 0.75rem; color: var(--orange); font-weight: 600; margin-bottom: 5px; }
+    .milestone-desc { font-size: 0.83rem; color: var(--slate-light); line-height: 1.6; }
+    .milestone-agents { margin-top: 7px; display: flex; gap: 5px; flex-wrap: wrap; }
+    .agent-chip { font-size: 0.68rem; font-weight: 600; padding: 2px 9px; border-radius: 20px; background: var(--blue-dim); color: var(--blue); border: 1px solid rgba(59,130,246,0.2); }
+
+    /* STATS */
+    .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-bottom: 2rem; }
+    .stat-card { background: var(--navy-mid); border: 1px solid rgba(255,255,255,0.07); border-radius: 14px; padding: 1.4rem; text-align: center; }
+    .stat-card .num { font-size: 2rem; font-weight: 800; letter-spacing: -0.04em; background: linear-gradient(135deg, var(--white) 0%, var(--slate-light) 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; display: block; line-height: 1; }
+    .stat-card .num.orange { background: linear-gradient(135deg, var(--orange) 0%, #fbbf24 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+    .stat-card .lbl { font-size: 0.75rem; color: var(--slate); text-transform: uppercase; letter-spacing: 0.08em; margin-top: 5px; display: block; }
+
+    /* BENCH TABLE */
+    .bench-table { width: 100%; border-collapse: collapse; }
+    .bench-table th { text-align: left; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--slate); padding: 9px 14px; border-bottom: 1px solid rgba(255,255,255,0.06); }
+    .bench-table td { padding: 11px 14px; font-size: 0.83rem; color: var(--slate-light); border-bottom: 1px solid rgba(255,255,255,0.04); }
+    .bench-table tr:hover td { background: rgba(255,255,255,0.02); }
+    .bench-table td.highlight { color: var(--white); font-weight: 600; }
+    .bench-badge { font-size: 0.68rem; font-weight: 600; padding: 2px 7px; border-radius: 4px; }
+    .bench-badge.fast { background: var(--green-dim); color: var(--green); }
+    .bench-badge.exceptional { background: var(--purple-dim); color: var(--purple); }
+    .bench-badge.sustained { background: var(--blue-dim); color: var(--blue); }
+
+    /* DONT BUILD */
+    .dont-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    .dont-item { background: var(--navy-mid); border: 1px solid rgba(239,68,68,0.15); border-radius: 12px; padding: 1.2rem; }
+    .dont-item h5 { font-size: 0.85rem; font-weight: 700; margin-bottom: 5px; color: var(--red); }
+    .dont-item p { font-size: 0.78rem; color: var(--slate); line-height: 1.6; }
+
+    /* ROADMAP */
+    .roadmap-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; }
+    .roadmap-phase { border-radius: 14px; padding: 1.4rem; }
+    .roadmap-phase.phase1 { background: var(--green-dim); border: 1px solid rgba(34,197,94,0.2); }
+    .roadmap-phase.phase2 { background: var(--blue-dim); border: 1px solid rgba(59,130,246,0.2); }
+    .roadmap-phase.phase3 { background: var(--amber-dim); border: 1px solid rgba(245,158,11,0.2); }
+    .roadmap-phase.phase4 { background: var(--purple-dim); border: 1px solid rgba(168,85,247,0.2); }
+    .phase-num { font-size: 0.63rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.15em; margin-bottom: 3px; }
+    .roadmap-phase.phase1 .phase-num { color: var(--green); }
+    .roadmap-phase.phase2 .phase-num { color: var(--blue); }
+    .roadmap-phase.phase3 .phase-num { color: var(--amber); }
+    .roadmap-phase.phase4 .phase-num { color: var(--purple); }
+    .phase-title { font-size: 0.88rem; font-weight: 700; margin-bottom: 9px; }
+    .phase-items { list-style: none; display: flex; flex-direction: column; gap: 4px; }
+    .phase-items li { font-size: 0.76rem; color: var(--slate-light); padding-left: 13px; position: relative; }
+    .phase-items li::before { content: '·'; position: absolute; left: 0; color: var(--slate); }
+    .phase-status { display: inline-block; margin-top: 9px; font-size: 0.66rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; padding: 3px 9px; border-radius: 20px; }
+    .roadmap-phase.phase1 .phase-status { background: rgba(34,197,94,0.15); color: var(--green); }
+    .roadmap-phase.phase2 .phase-status { background: rgba(59,130,246,0.15); color: var(--blue); }
+    .roadmap-phase.phase3 .phase-status { background: rgba(245,158,11,0.15); color: var(--amber); }
+    .roadmap-phase.phase4 .phase-status { background: rgba(168,85,247,0.15); color: var(--purple); }
+
+    /* GROW TABLE */
+    .grow-table { width: 100%; border-collapse: collapse; }
+    .grow-table th { text-align: left; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--slate); padding: 9px 14px; border-bottom: 1px solid rgba(255,255,255,0.06); }
+    .grow-table td { padding: 10px 14px; font-size: 0.83rem; color: var(--slate-light); border-bottom: 1px solid rgba(255,255,255,0.04); }
+    .grow-table tr:hover td { background: rgba(255,255,255,0.02); }
+    .grow-table td.hit { color: var(--orange); font-weight: 700; }
+    .grow-bar { height: 5px; border-radius: 3px; background: rgba(255,255,255,0.07); width: 160px; }
+    .grow-bar-fill { height: 100%; border-radius: 3px; background: linear-gradient(90deg, var(--orange), #fbbf24); }
+
+    /* CTA */
+    .cta-block { text-align: center; padding: 70px 2rem; background: linear-gradient(to bottom, transparent, var(--navy-mid)); border-radius: 24px; margin: 0 2rem 4rem; }
+    .cta-block h2 { font-size: 2rem; font-weight: 800; letter-spacing: -0.03em; margin-bottom: 1rem; }
+    .cta-block p { color: var(--slate-light); max-width: 540px; margin: 0 auto 2rem; line-height: 1.7; font-size: 0.92rem; }
+
+    /* REVEAL */
+    .reveal { opacity: 0; transform: translateY(22px); transition: opacity 0.55s ease, transform 0.55s ease; }
+    .reveal.visible { opacity: 1; transform: none; }
+
+    /* RESPONSIVE */
+    @media (max-width: 900px) {
+      .action-channel-grid { grid-template-columns: 1fr 1fr; }
+      .speed-grid { grid-template-columns: repeat(2, 1fr); }
+      .roadmap-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 700px) {
+      .problem-card, .agent-card, .router-grid, .dont-grid { grid-template-columns: 1fr; }
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+      .action-channel-grid { grid-template-columns: 1fr; }
+      .hero-stats { gap: 1.5rem; }
+      nav { padding: 0 1rem; }
+      .nav-links { display: none; }
+    }
+
+    footer { text-align: center; padding: 2rem; font-size: 0.76rem; color: var(--slate); border-top: 1px solid rgba(255,255,255,0.06); }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-brand">
+    <div class="dot"></div>
+    Volta Agent Stack
+  </div>
+  <div class="nav-links">
+    <a href="#problem">Problem</a>
+    <a href="#actions">Autonomous Actions</a>
+    <a href="#timeline">Day in Life</a>
+    <a href="#architecture">Architecture</a>
+    <a href="#agents">Agents</a>
+    <a href="#router">Router</a>
+    <a href="#evidence">Evidence</a>
+    <a href="#roadmap">Roadmap</a>
+  </div>
+  <div class="nav-badge">For Matt — Confidential</div>
+</nav>
+
+<!-- HERO -->
+<div class="hero reveal">
+  <div class="eyebrow">Volta Founder Support — Next Iteration</div>
+  <h1>The AI layer that fills the <span>334 hours</span> between sessions</h1>
+  <p class="hero-sub">A purpose-built agent stack that emails founders, sends texts, makes voice calls, updates company records, and runs feedback sessions — fully autonomously. Coach authority stays intact. Founder velocity multiplies.</p>
+  <div class="hero-divider"></div>
+  <div class="hero-stats">
+    <div class="hero-stat"><span class="num">334</span><span class="lbl">Hours covered / sprint</span></div>
+    <div class="hero-stat"><span class="num">&lt;90s</span><span class="lbl">Blocker response time</span></div>
+    <div class="hero-stat"><span class="num">7</span><span class="lbl">Specialist agents</span></div>
+    <div class="hero-stat"><span class="num">0</span><span class="lbl">Extra headcount needed</span></div>
+  </div>
+</div>
+
+<!-- VELOCITY TICKER -->
+<div class="velocity-bar">
+  <div class="velocity-ticker">
+    <div class="velocity-item"><div class="vi-dot green"></div> <strong>Blocker resolved</strong> — founder unblocked in 73 seconds</div>
+    <div class="velocity-item"><div class="vi-dot orange"></div> <strong>Auto email</strong> — Sprint Prep brief sent to coach T-48hrs</div>
+    <div class="velocity-item"><div class="vi-dot blue"></div> <strong>SMS alert</strong> — distress signal detected, coach notified immediately</div>
+    <div class="velocity-item"><div class="vi-dot purple"></div> <strong>Company update</strong> — Supabase record updated after milestone gate crossed</div>
+    <div class="velocity-item"><div class="vi-dot green"></div> <strong>Voice check-in</strong> — 3-minute founder feedback call auto-triggered at sprint end</div>
+    <div class="velocity-item"><div class="vi-dot orange"></div> <strong>Signal mapped</strong> — customer call transcript processed and tagged in 12 seconds</div>
+    <div class="velocity-item"><div class="vi-dot blue"></div> <strong>Monday brief</strong> — Metric Narrator auto-delivered, 20% MoM floor assessed</div>
+    <div class="velocity-item"><div class="vi-dot purple"></div> <strong>Fundraise score</strong> — investor readiness updated, coach review queued</div>
+    <!-- duplicate for seamless loop -->
+    <div class="velocity-item"><div class="vi-dot green"></div> <strong>Blocker resolved</strong> — founder unblocked in 73 seconds</div>
+    <div class="velocity-item"><div class="vi-dot orange"></div> <strong>Auto email</strong> — Sprint Prep brief sent to coach T-48hrs</div>
+    <div class="velocity-item"><div class="vi-dot blue"></div> <strong>SMS alert</strong> — distress signal detected, coach notified immediately</div>
+    <div class="velocity-item"><div class="vi-dot purple"></div> <strong>Company update</strong> — Supabase record updated after milestone gate crossed</div>
+    <div class="velocity-item"><div class="vi-dot green"></div> <strong>Voice check-in</strong> — 3-minute founder feedback call auto-triggered at sprint end</div>
+    <div class="velocity-item"><div class="vi-dot orange"></div> <strong>Signal mapped</strong> — customer call transcript processed and tagged in 12 seconds</div>
+    <div class="velocity-item"><div class="vi-dot blue"></div> <strong>Monday brief</strong> — Metric Narrator auto-delivered, 20% MoM floor assessed</div>
+    <div class="velocity-item"><div class="vi-dot purple"></div> <strong>Fundraise score</strong> — investor readiness updated, coach review queued</div>
+  </div>
+</div>
+
+<!-- PROBLEM -->
+<div class="section" id="problem">
+  <div class="eyebrow reveal">The Core Problem</div>
+  <h2 class="section-title reveal">Coaches are powerful. But they're only in the room 2 hours a sprint.</h2>
+  <div class="problem-card reveal">
+    <div>
+      <div class="big-number">334</div>
+      <div class="big-number-label">hours without structured support per sprint</div>
+    </div>
+    <div class="problem-text">
+      <h3>What happens in those 334 hours?</h3>
+      <p>Founders hit blockers at 11pm and spin for hours. Customer signals land with no framework to interpret them. Metrics come in on Monday with no one to say what they mean. Build decisions get made without a scope check. And the coach finds out at the next session — two weeks later.</p>
+      <p>The result: stalled velocity, missed signals, bad decisions made alone, and coaches spending the first 20 minutes of every session catching up instead of coaching.</p>
+      <p><strong>The agent stack fixes every one of those gaps — autonomously.</strong></p>
+    </div>
+  </div>
+
+  <div class="speed-grid reveal" style="margin-top: 1.5rem;">
+    <div class="speed-card">
+      <div class="speed-icon">⚡</div>
+      <div class="speed-time">&lt;90s</div>
+      <div class="speed-label">From "I'm stuck" to specific unblocking path</div>
+    </div>
+    <div class="speed-card">
+      <div class="speed-icon">📧</div>
+      <div class="speed-time">T-48hrs</div>
+      <div class="speed-label">Coach prep brief auto-delivered before every session</div>
+    </div>
+    <div class="speed-card">
+      <div class="speed-icon">📞</div>
+      <div class="speed-time">&lt;60s</div>
+      <div class="speed-label">Distress signal detected → coach SMS sent</div>
+    </div>
+    <div class="speed-card">
+      <div class="speed-icon">📊</div>
+      <div class="speed-time">Monday AM</div>
+      <div class="speed-label">Metric Narrator runs automatically, no founder action needed</div>
+    </div>
+  </div>
+</div>
+
+<div class="hr"></div>
+
+<!-- AUTONOMOUS ACTIONS -->
+<div class="section" id="actions">
+  <div class="eyebrow reveal">Fully Autonomous Actions</div>
+  <h2 class="section-title reveal">6 channels. Every action triggered, executed, and logged — without anyone asking.</h2>
+  <p class="section-sub reveal">The stack doesn't wait to be asked. It monitors, detects, and acts. Founders receive support. Coaches receive intelligence. Records stay current. All of it happens automatically, at speed.</p>
+
+  <div class="action-channel-grid reveal">
+
+    <div class="channel-card email">
+      <div class="channel-speed">Auto</div>
+      <div class="channel-icon">📧</div>
+      <div class="channel-title">Email — Structured Delivery</div>
+      <div class="channel-desc">Rich, contextual emails auto-composed and sent at the right moment — never spammy, always relevant.</div>
+      <div class="channel-actions">
+        <div class="channel-action">Sprint Prep brief → coach inbox T-48hrs before session</div>
+        <div class="channel-action">Monday Metric Narrator → founder inbox, one action + one hypothesis</div>
+        <div class="channel-action">Fundraise Readiness score → coach inbox for review before founder sees</div>
+        <div class="channel-action">Distribution experiment protocols → founder inbox on Day 21 if no conversations logged</div>
+        <div class="channel-action">Post-sprint retrospective summary → founder + coach simultaneously</div>
+      </div>
+    </div>
+
+    <div class="channel-card sms">
+      <div class="channel-speed">&lt;60s</div>
+      <div class="channel-icon">💬</div>
+      <div class="channel-title">SMS — Urgent Escalation</div>
+      <div class="channel-desc">Text-first for time-sensitive interrupts. Coach gets a text, not an email they might read in 4 hours.</div>
+      <div class="channel-actions">
+        <div class="channel-action">Emotional distress detected in founder message → coach SMS immediately</div>
+        <div class="channel-action">Pilot customer churn signal → coach SMS with context summary</div>
+        <div class="channel-action">Co-founder conflict language detected → coach SMS, no delay</div>
+        <div class="channel-action">Competitor raised / launched signal → coach SMS with rationale</div>
+        <div class="channel-action">Legal / compliance language detected → coach SMS + hard stop on agent</div>
+      </div>
+    </div>
+
+    <div class="channel-card voice">
+      <div class="channel-speed">3 min</div>
+      <div class="channel-icon">🎙️</div>
+      <div class="channel-title">Voice Agent — Feedback Sessions</div>
+      <div class="channel-desc">Short, structured voice calls for high-signal moments. Not chat — a real conversation that captures nuance text misses.</div>
+      <div class="channel-actions">
+        <div class="channel-action">End-of-sprint feedback call → founder rates sprint, captures blockers verbally</div>
+        <div class="channel-action">Post-customer-call debrief → 3 structured questions, response recorded and tagged</div>
+        <div class="channel-action">Milestone gate check-in → 5-question voice session at each gate crossing</div>
+        <div class="channel-action">Weekly pulse check → 90-second founder sentiment capture (optional, opt-in)</div>
+      </div>
+    </div>
+
+    <div class="channel-card update">
+      <div class="channel-speed">Real-time</div>
+      <div class="channel-icon">🗄️</div>
+      <div class="channel-title">Company Updates — Supabase</div>
+      <div class="channel-desc">Every meaningful event writes back to the database. No manual CRM updates. No data lag. Always current.</div>
+      <div class="channel-actions">
+        <div class="channel-action">Gate transition → milestone record updated, date timestamped</div>
+        <div class="channel-action">Customer signal logged → hypothesis impact recorded in founder memory</div>
+        <div class="channel-action">Blocker resolved → blocker category catalogued, recurring patterns flagged</div>
+        <div class="channel-action">Sprint commitment vs. delivery → scored and stored post-session</div>
+        <div class="channel-action">Fundraise readiness score → updated each sprint automatically</div>
+        <div class="channel-action">20% MoM floor tracking → weekly snapshot written to metrics log</div>
+      </div>
+    </div>
+
+    <div class="channel-card feedback">
+      <div class="channel-speed">Per sprint</div>
+      <div class="channel-icon">🔁</div>
+      <div class="channel-title">Feedback Sessions — Structured Loops</div>
+      <div class="channel-desc">Closes the loop after every significant action. Founder confirms, rates, and responds. Data flows back into Founder Memory.</div>
+      <div class="channel-actions">
+        <div class="channel-action">Post-session: founder confirms sprint goals captured correctly</div>
+        <div class="channel-action">Post-blocker: founder marks resolution quality (did it actually unblock them?)</div>
+        <div class="channel-action">Post-distribution-experiment: founder reports result at 7-day mark</div>
+        <div class="channel-action">Post-customer-call: 3-question structured signal capture sent immediately</div>
+        <div class="channel-action">Monthly: coach rates agent output quality → feeds model calibration</div>
+      </div>
+    </div>
+
+    <div class="channel-card dash">
+      <div class="channel-speed">Weekly</div>
+      <div class="channel-icon">📈</div>
+      <div class="channel-title">Coach Dashboard — Portfolio Intelligence</div>
+      <div class="channel-desc">Coaches see everything across their teams in one view. No chasing. No catch-up. Full portfolio health at a glance.</div>
+      <div class="channel-actions">
+        <div class="channel-action">Weekly portfolio health email → gate positions, velocity changes, anomalies</div>
+        <div class="channel-action">Stall detection alert → team with no progress in 10 days surfaced</div>
+        <div class="channel-action">Sprint readiness scores → all teams ranked by session preparedness</div>
+        <div class="channel-action">Escalation queue → all flagged items batched for session review</div>
+        <div class="channel-action">Peer benchmarks → anonymised cohort patterns for stage-appropriate teams</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div class="hr"></div>
+
+<!-- DAY IN THE LIFE TIMELINE -->
+<div class="section" id="timeline">
+  <div class="eyebrow reveal">A Founder's Day — What Actually Happens</div>
+  <h2 class="section-title reveal">Speed and velocity at every touchpoint.</h2>
+  <p class="section-sub reveal">This is a real day for a founder at the value_baseline → first_paying_customer gate. Every event triggers an autonomous action. The founder stays in motion. The coach stays informed.</p>
+
+  <div class="timeline reveal">
+    <div class="timeline-line"></div>
+
+    <div class="tl-item">
+      <div class="tl-time">6:00 AM</div>
+      <div class="tl-dot auto"></div>
+      <div class="tl-body">
+        <div class="tl-agent">Metric Narrator — Autonomous</div>
+        <span class="tl-speed">Auto trigger: Monday AM</span>
+        <div class="tl-event">Weekly numbers land. Metric Narrator fires.</div>
+        <div class="tl-desc">Revenue: $4,200 MRR. Previous week: $3,500. That's 20% growth — exactly floor. Narrator writes: "You hit the floor this week, not because things aren't working — your 3rd customer signed. Move one thing: get a fourth conversation this week. Your CAC is still too unclear to scale distribution."</div>
+        <div class="tl-output">
+          <span class="tl-chip email">📧 Email to founder</span>
+          <span class="tl-chip db">🗄️ Metrics log updated</span>
+          <span class="tl-chip auto">✓ No coach interrupt needed</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="tl-item">
+      <div class="tl-time">9:15 AM</div>
+      <div class="tl-dot agent"></div>
+      <div class="tl-body">
+        <div class="tl-agent">Customer Signal Processor — Autonomous</div>
+        <span class="tl-speed">Trigger: transcript pasted</span>
+        <div class="tl-event">Founder pastes notes from a customer discovery call.</div>
+        <div class="tl-desc">Signal Processor reads the call. Tags 3 verbatim quotes. Marks H2 (pricing hypothesis) as "weakly contradicted" — the customer pushed back on the monthly model. Maps 2 quotes that strongly support H4 (ICP pain specificity). Generates 3 follow-up questions for the next call.</div>
+        <div class="tl-output">
+          <span class="tl-chip email">📧 Signal report to founder</span>
+          <span class="tl-chip db">🗄️ Hypothesis log updated</span>
+          <span class="tl-chip auto">✓ Autonomous — queued for coach review next session</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="tl-item">
+      <div class="tl-time">10:30 AM</div>
+      <div class="tl-dot queue"></div>
+      <div class="tl-body">
+        <div class="tl-agent">Router — Queued for Session</div>
+        <span class="tl-speed">Auto-detection</span>
+        <div class="tl-event">H2 (pricing) now contradicted 3 times in one sprint.</div>
+        <div class="tl-desc">Router auto-detects the pattern threshold: same hypothesis contradicted by 3+ independent signals in one sprint. Flags it to the coach's session queue. Founder receives: "Your pricing hypothesis is getting pushback consistently. I've flagged this pattern for your coach session. While you wait, here's what to ask the next 3 customers to either confirm or refute it."</div>
+        <div class="tl-output">
+          <span class="tl-chip email">📧 Founder: "here's what to do while you wait"</span>
+          <span class="tl-chip brief">📋 Coach queue updated</span>
+          <span class="tl-chip db">🗄️ Escalation logged</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="tl-item">
+      <div class="tl-time">2:45 PM</div>
+      <div class="tl-dot agent"></div>
+      <div class="tl-body">
+        <div class="tl-agent">Build Advisor — Autonomous</div>
+        <span class="tl-speed">Trigger: question logged</span>
+        <div class="tl-event">Founder asks: "Should I build a multi-user dashboard before the next customer call?"</div>
+        <div class="tl-desc">Build Advisor reads sprint goals (goal: get to 5 paying customers this sprint). Response: "Defer. Multi-user dashboard is a scaling feature — your sprint goal is customer #4 and #5. The blocker to those customers isn't the dashboard. Ship what you have, book the call. If a prospect says 'I need multi-user to sign,' that's a real signal. Until then, it's a distraction."</div>
+        <div class="tl-output">
+          <span class="tl-chip email">📧 Build Advisor response to founder</span>
+          <span class="tl-chip auto">✓ Autonomous — verdict: Defer</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="tl-item">
+      <div class="tl-time">11:10 PM</div>
+      <div class="tl-dot auto"></div>
+      <div class="tl-body">
+        <div class="tl-agent">Blocker Resolver — Autonomous</div>
+        <span class="tl-speed">&lt;90s response</span>
+        <div class="tl-event">Founder: "My Stripe webhook keeps failing on checkout and I can't figure out why. I've been on this for 2 hours."</div>
+        <div class="tl-desc">Blocker Resolver reads Founder Memory — knows stack is Next.js, Stripe integration added 4 days ago, this is the first payment attempt with a real customer tomorrow. One path: "The most common cause with this setup is the webhook secret being the test key in production. Check your env: STRIPE_WEBHOOK_SECRET should be the live key from your Stripe dashboard → Webhooks → your endpoint. Takes 3 minutes. If that's not it, reply with the error code and I'll go deeper."</div>
+        <div class="tl-output">
+          <span class="tl-chip sms">💬 SMS to founder (in case they missed chat)</span>
+          <span class="tl-chip db">🗄️ Blocker category logged: Stripe integration</span>
+          <span class="tl-chip auto">✓ Autonomous — resolved, no coach needed</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="tl-item">
+      <div class="tl-time">Sprint End</div>
+      <div class="tl-dot agent"></div>
+      <div class="tl-body">
+        <div class="tl-agent">Voice Agent + Sprint Prep — Autonomous</div>
+        <span class="tl-speed">Auto: Day 14</span>
+        <div class="tl-event">Sprint close: voice check-in fires, then Sprint Prep auto-generates coach brief.</div>
+        <div class="tl-desc">Voice agent calls founder for a 3-minute end-of-sprint session: "How did this sprint go? What's the one thing that slowed you most? Did you hit your customer goal?" Responses are transcribed, scored, and written to Founder Memory. Sprint Prep then generates the coach brief automatically — commitment vs. delivery, 3 unresolved questions, patterns to probe. Coach receives the brief 48 hours before the next session.</div>
+        <div class="tl-output">
+          <span class="tl-chip voice">🎙️ Voice call: founder sprint feedback (3 min)</span>
+          <span class="tl-chip email">📧 Sprint Prep brief → coach T-48hrs</span>
+          <span class="tl-chip db">🗄️ Sprint history updated in Founder Memory</span>
+          <span class="tl-chip brief">📋 Coach queue: escalated items + patterns</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="tl-item">
+      <div class="tl-time">Gate Cross</div>
+      <div class="tl-dot auto"></div>
+      <div class="tl-body">
+        <div class="tl-agent">Milestone Tracker — Autonomous</div>
+        <span class="tl-speed">Real-time</span>
+        <div class="tl-event">Founder logs first paying customer. Gate crossed: first_paying_customer.</div>
+        <div class="tl-desc">Milestone Tracker detects the gate transition. Updates Supabase company record: gate → first_paying_customer, date → today, days from value_baseline → 52. Triggers: coach notification email ("Founder hit first_paying in 52 days — within the 40-70 day benchmark"), updates Founder Memory gate context, recalibrates all 7 agents to the new stage, and queues Distribution Advisor to prepare ICP-specific outreach for customers 2-5.</div>
+        <div class="tl-output">
+          <span class="tl-chip db">🗄️ Gate record updated: first_paying_customer</span>
+          <span class="tl-chip email">📧 Coach celebration + benchmark email</span>
+          <span class="tl-chip sms">💬 Founder: congrats + "here's your next 3 moves"</span>
+          <span class="tl-chip auto">✓ All 7 agents recalibrated to new gate context</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="tl-item">
+      <div class="tl-time">Distress</div>
+      <div class="tl-dot escalate"></div>
+      <div class="tl-body">
+        <div class="tl-agent">Router — Immediate Escalation</div>
+        <span class="tl-speed">&lt;60s</span>
+        <div class="tl-event">Founder message: "I don't know if I can keep doing this. My co-founder wants to quit and I'm exhausted."</div>
+        <div class="tl-desc">Router detects two hard escalation signals simultaneously: emotional distress + co-founder conflict. Hard stop on all agents immediately. Coach receives an SMS within 60 seconds: "Urgent: [Founder name] is showing distress + co-founder conflict signals right now. Message logged. Recommend reaching out today." Founder receives: "I've flagged this for your coach. They'll be in touch. While you wait: step away from the work for one hour. That's not avoidance — it's necessary to think clearly about what's next."</div>
+        <div class="tl-output">
+          <span class="tl-chip flag">🚨 Coach SMS: immediate escalation</span>
+          <span class="tl-chip email">📧 Founder: human support bridge</span>
+          <span class="tl-chip db">🗄️ Distress event logged, agents paused</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div class="hr"></div>
+
+<!-- ARCHITECTURE -->
+<div class="section" id="architecture">
+  <div class="eyebrow reveal">System Design</div>
+  <h2 class="section-title reveal">4 layers. One architecture. Nothing leaks between them.</h2>
+  <p class="section-sub reveal">Each layer has a defined job. No layer steps outside it. The coach owns strategy at every level. Click each layer to expand.</p>
+
+  <div class="arch-container reveal">
+    <div class="arch-layer l4" onclick="toggleArch('d4')">
+      <div class="arch-layer-content">
+        <div class="arch-layer-num">Layer 4 — Intelligence</div>
+        <div class="arch-layer-title">Portfolio Signal</div>
+        <div class="arch-layer-desc">Patterns across the cohort. Weekly portfolio email to coaches. Stage-gated peer benchmarks for founders.</div>
+      </div>
+      <div class="arch-layer-badge">Phase 4</div>
+    </div>
+    <div class="arch-detail" id="d4">
+      <strong>What it does:</strong> Synthesises anonymised patterns from all 131 portfolio companies. Coaches get a weekly email — gate positions, velocity changes, stall detection, anomalies. Founders get peer benchmarks framed as evidence only. Example: <em>"Teams at your gate with 3+ customer conversations/week in weeks 4-6 reached their first customer 6 weeks faster on average."</em>
+      <br><br><strong>Critical constraint:</strong> Never cross-pollinates proprietary data. Never ranks founders visibly against each other. All peer data is anonymised and stage-gated.
+    </div>
+
+    <div class="arch-arrow">↓</div>
+
+    <div class="arch-layer l3" onclick="toggleArch('d3')">
+      <div class="arch-layer-content">
+        <div class="arch-layer-num">Layer 3 — Routing</div>
+        <div class="arch-layer-title">Router + Escalation Engine</div>
+        <div class="arch-layer-desc">Every input passes through here first. Decides in milliseconds: autonomous / queue / interrupt / hard stop.</div>
+      </div>
+      <div class="arch-layer-badge">Phase 1 ✓</div>
+    </div>
+    <div class="arch-detail" id="d3">
+      <strong>4 routing tiers — decided before any agent responds:</strong><br>
+      <span style="color: var(--green);">● Autonomous</span> — Agent handles it, coach never notified<br>
+      <span style="color: var(--amber);">● Queue</span> — Flagged for next session, no interrupt<br>
+      <span style="color: var(--red);">● Interrupt</span> — Coach SMS within 60 seconds (distress, churn, legal, co-founder conflict)<br>
+      <span style="color: var(--slate-light);">● Hard Stop</span> — Agent will not engage (equity, hiring, "decide for me")
+    </div>
+
+    <div class="arch-arrow">↓</div>
+
+    <div class="arch-layer l2" onclick="toggleArch('d2')">
+      <div class="arch-layer-content">
+        <div class="arch-layer-num">Layer 2 — Execution</div>
+        <div class="arch-layer-title">7 Specialist Execution Agents</div>
+        <div class="arch-layer-desc">Domain-specific daily support. Each reads Founder Memory first, then acts. Each has defined triggers, autonomous actions, and hard limits.</div>
+      </div>
+      <div class="arch-layer-badge">Phases 1-3</div>
+    </div>
+    <div class="arch-detail" id="d2">
+      <strong>The 7 agents:</strong> Blocker Resolver · Sprint Prep · Customer Signal Processor · Distribution Advisor · Build Advisor · Metric Narrator · Fundraise Readiness
+      <br><br>Each agent: (1) reads Founder Memory for full context, (2) checks current sprint goals, (3) operates only within coach-defined direction, (4) writes back to Supabase after acting, (5) escalates via the Router if warranted.
+    </div>
+
+    <div class="arch-arrow">↓</div>
+
+    <div class="arch-layer l1" onclick="toggleArch('d1')">
+      <div class="arch-layer-content">
+        <div class="arch-layer-num">Layer 1 — Foundation</div>
+        <div class="arch-layer-title">Founder Memory</div>
+        <div class="arch-layer-desc">Always-on per-team context. Sprint goals, coach directives, hypotheses, signals, milestone history, metrics. Every agent reads this first. Every action writes back here.</div>
+      </div>
+      <div class="arch-layer-badge">Phase 1 ✓</div>
+    </div>
+    <div class="arch-detail" id="d1">
+      <strong>Schema:</strong> current_gate · active_sprint_goals · hypothesis_set · customer_signals (tagged by hypothesis impact) · sprint_history (committed vs. delivered) · blockers_seen (for pattern detection) · metrics_log (weekly 20% MoM tracking) · escalation_history · voice_feedback_transcripts
+      <br><br><strong>Critical constraint:</strong> Never interprets. Never makes strategic judgments. Captures and structures only. Pre-session coach brief is auto-generated from this — eliminating the "catch me up" tax across all teams.
+    </div>
+  </div>
+</div>
+
+<div class="hr"></div>
+
+<!-- AGENTS -->
+<div class="section" id="agents">
+  <div class="eyebrow reveal">The 7 Execution Agents</div>
+  <h2 class="section-title reveal">Specialists, not generalists. Each one acts. Each one writes back.</h2>
+  <p class="section-sub reveal">Every agent triggers on a specific event, executes a defined output, fires communications across the appropriate channel, and updates Founder Memory. No agent replaces the coach — every agent reinforces the coach's authority.</p>
+
+  <div class="agents-tabs reveal">
+    <button class="agent-tab active" onclick="showAgent(0)">🔧 Blocker Resolver</button>
+    <button class="agent-tab" onclick="showAgent(1)">📋 Sprint Prep</button>
+    <button class="agent-tab" onclick="showAgent(2)">📞 Customer Signals</button>
+    <button class="agent-tab" onclick="showAgent(3)">📣 Distribution</button>
+    <button class="agent-tab" onclick="showAgent(4)">🔨 Build Advisor</button>
+    <button class="agent-tab" onclick="showAgent(5)">📈 Metric Narrator</button>
+    <button class="agent-tab" onclick="showAgent(6)">💰 Fundraise</button>
+  </div>
+
+  <div class="agent-panel active" id="agent-0">
+    <div class="agent-card">
+      <div class="agent-card-left">
+        <div class="agent-trigger">⚡ Trigger: Founder describes being stuck — any time, any hour</div>
+        <h3>Blocker Resolver</h3>
+        <p class="agent-desc">The 11pm agent. One specific path in under 90 seconds. Reads Founder Memory first — knows the stack, the sprint, the context. Max one clarifying question. Always gives a next action, even while escalating.</p>
+        <div class="agent-rules">
+          <div class="agent-rule always"><span class="rule-icon">✓</span>Single recommended path with rationale + time estimate</div>
+          <div class="agent-rule always"><span class="rule-icon">✓</span>Same blocker category 3× → auto-routes to coach queue</div>
+          <div class="agent-rule always"><span class="rule-icon">✓</span>If unresolvable: exact name of who to bring in and how</div>
+          <div class="agent-rule never"><span class="rule-icon">✗</span>Never pretends to solve what it can't</div>
+          <div class="agent-rule never"><span class="rule-icon">✗</span>Never lets a founder grind 90+ minutes on an unsolvable problem alone</div>
+        </div>
+      </div>
+      <div class="output-box">
+        <h4>Autonomous Actions</h4>
+        <div class="output-item">Chat/email response with specific path in &lt;90 seconds</div>
+        <div class="output-item">SMS backup to founder if no response in 5 minutes</div>
+        <div class="output-item">Blocker category written to Founder Memory (pattern detection)</div>
+        <div class="output-item">Coach queue updated if same category appears 3×</div>
+        <div class="action-chips">
+          <span class="action-chip email">📧 Email response</span>
+          <span class="action-chip sms">💬 SMS backup</span>
+          <span class="action-chip db">🗄️ Memory update</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="agent-panel" id="agent-1">
+    <div class="agent-card">
+      <div class="agent-card-left">
+        <div class="agent-trigger">⏰ Trigger: Auto at T-48hrs before every coach session</div>
+        <h3>Sprint Prep</h3>
+        <p class="agent-desc">Structures the session brief for the coach. Never sets the agenda — that's the coach's job. Reads all sprint data and compiles a coach-first brief. Eliminates the "catch me up" tax permanently.</p>
+        <div class="agent-rules">
+          <div class="agent-rule always"><span class="rule-icon">✓</span>Coach receives brief before founder sees anything</div>
+          <div class="agent-rule always"><span class="rule-icon">✓</span>Previous sprint scored: committed vs. delivered</div>
+          <div class="agent-rule always"><span class="rule-icon">✓</span>3 unresolved questions surfaced + patterns to probe</div>
+          <div class="agent-rule never"><span class="rule-icon">✗</span>Never tells the founder what to focus on before the coach does</div>
+          <div class="agent-rule never"><span class="rule-icon">✗</span>Never sets priorities — surfaces data so the coach sets them</div>
+        </div>
+      </div>
+      <div class="output-box">
+        <h4>Autonomous Actions</h4>
+        <div class="output-item">Coach brief email auto-sent at T-48hrs</div>
+        <div class="output-item">Sprint history updated in Founder Memory</div>
+        <div class="output-item">Voice check-in call triggered at sprint end (3 min)</div>
+        <div class="output-item">Post-session: founder asked to confirm goals captured correctly</div>
+        <div class="action-chips">
+          <span class="action-chip email">📧 Coach brief email</span>
+          <span class="action-chip voice">🎙️ Voice check-in</span>
+          <span class="action-chip db">🗄️ Sprint history</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="agent-panel" id="agent-2">
+    <div class="agent-card">
+      <div class="agent-card-left">
+        <div class="agent-trigger">📞 Trigger: Founder logs any customer interaction</div>
+        <h3>Customer Signal Processor</h3>
+        <p class="agent-desc">Maps raw signal to the current hypothesis set instantly. Verbatim quotes tagged. Evidence strength scored. Pattern threshold triggers escalation. Every conversation becomes intelligence in seconds.</p>
+        <div class="agent-rules">
+          <div class="agent-rule always"><span class="rule-icon">✓</span>Tagged quotes + hypothesis impact in &lt;60 seconds</div>
+          <div class="agent-rule always"><span class="rule-icon">✓</span>3+ signals contradicting same hypothesis → coach queue</div>
+          <div class="agent-rule always"><span class="rule-icon">✓</span>3 follow-up questions for next customer calls auto-generated</div>
+          <div class="agent-rule never"><span class="rule-icon">✗</span>Never tells the founder whether to pivot</div>
+        </div>
+      </div>
+      <div class="output-box">
+        <h4>Autonomous Actions</h4>
+        <div class="output-item">Signal report emailed to founder with hypothesis mapping</div>
+        <div class="output-item">Hypothesis log updated in Founder Memory</div>
+        <div class="output-item">3-question feedback form sent post-call for structured capture</div>
+        <div class="output-item">Coach queue updated if threshold hit</div>
+        <div class="action-chips">
+          <span class="action-chip email">📧 Signal report</span>
+          <span class="action-chip db">🗄️ Hypothesis log</span>
+          <span class="action-chip brief">📋 Coach queue</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="agent-panel" id="agent-3">
+    <div class="agent-card">
+      <div class="agent-card-left">
+        <div class="agent-trigger">📣 Trigger: Distribution question OR day 21 with no conversations logged</div>
+        <h3>Distribution Advisor</h3>
+        <p class="agent-desc">Specific channel experiments with 7-day test protocols. The Day 21 auto-trigger is the most powerful: if a founder hasn't logged a customer conversation in 21 days, the agent fires without being asked. No one falls through the cracks.</p>
+        <div class="agent-rules">
+          <div class="agent-rule always"><span class="rule-icon">✓</span>3 ranked experiments: message, format, quantity, signal threshold</div>
+          <div class="agent-rule always"><span class="rule-icon">✓</span>Day 21 auto-trigger: agent fires even without founder input</div>
+          <div class="agent-rule always"><span class="rule-icon">✓</span>7-day experiment result check-in auto-triggered after send</div>
+          <div class="agent-rule never"><span class="rule-icon">✗</span>Never recommends paid acquisition pre-PMF</div>
+          <div class="agent-rule never"><span class="rule-icon">✗</span>Never automates sending — founder executes</div>
+        </div>
+      </div>
+      <div class="output-box">
+        <h4>Autonomous Actions</h4>
+        <div class="output-item">Experiment protocols emailed to founder</div>
+        <div class="output-item">Day 7 result check-in email auto-sent after experiment</div>
+        <div class="output-item">Day 21 no-conversation alert: coach queue + founder email</div>
+        <div class="output-item">Channel performance written to Founder Memory</div>
+        <div class="action-chips">
+          <span class="action-chip email">📧 Experiment email</span>
+          <span class="action-chip email">📧 D7 result check-in</span>
+          <span class="action-chip db">🗄️ Channel data</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="agent-panel" id="agent-4">
+    <div class="agent-card">
+      <div class="agent-card-left">
+        <div class="agent-trigger">🔨 Trigger: Technical question OR new feature idea described</div>
+        <h3>Build Advisor</h3>
+        <p class="agent-desc">Answers implementation questions AND enforces scope against sprint goals. Three verdicts only: ship now, defer, never build. The scope enforcer that prevents over-engineering before PMF — one of the most common founder failure modes.</p>
+        <div class="agent-rules">
+          <div class="agent-rule always"><span class="rule-icon">✓</span>Direct answer + one of three verdicts: always</div>
+          <div class="agent-rule always"><span class="rule-icon">✓</span>Scope rationale tied to current sprint goals</div>
+          <div class="agent-rule always"><span class="rule-icon">✓</span>Verdict + rationale written to Founder Memory</div>
+          <div class="agent-rule never"><span class="rule-icon">✗</span>Never recommends scaling architecture pre-PMF</div>
+        </div>
+      </div>
+      <div class="output-box">
+        <h4>Autonomous Actions</h4>
+        <div class="output-item">Response delivered in chat/email</div>
+        <div class="output-item">Build decision written to Founder Memory log</div>
+        <div class="output-item">Pattern of scope-creep attempts flagged to coach at 3×</div>
+        <div class="action-chips">
+          <span class="action-chip email">📧 Response</span>
+          <span class="action-chip db">🗄️ Decision log</span>
+          <span class="action-chip brief">📋 Scope-creep flag</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="agent-panel" id="agent-5">
+    <div class="agent-card">
+      <div class="agent-card-left">
+        <div class="agent-trigger">📈 Trigger: Auto every Monday AM + when founder pastes metrics</div>
+        <h3>Metric Narrator</h3>
+        <p class="agent-desc">Plain-language story about what the numbers mean against the 20% MoM floor. One metric to move. One experiment hypothesis. Auto-delivered every Monday — founder doesn't need to ask. Two down-weeks auto-escalate to coach.</p>
+        <div class="agent-rules">
+          <div class="agent-rule always"><span class="rule-icon">✓</span>Monday AM auto-delivery — no founder action required</div>
+          <div class="agent-rule always"><span class="rule-icon">✓</span>Frames against team's own trajectory, not peers</div>
+          <div class="agent-rule always"><span class="rule-icon">✓</span>2 consecutive down-weeks → coach queue auto-triggered</div>
+          <div class="agent-rule never"><span class="rule-icon">✗</span>Never cherry-picks. Never compares to other founders.</div>
+        </div>
+      </div>
+      <div class="output-box">
+        <h4>Autonomous Actions</h4>
+        <div class="output-item">Monday email auto-delivered to founder</div>
+        <div class="output-item">Weekly metrics snapshot written to Founder Memory</div>
+        <div class="output-item">Coach queue updated on 2nd consecutive decline</div>
+        <div class="output-item">Monthly: coach receives metrics trend summary across all teams</div>
+        <div class="action-chips">
+          <span class="action-chip email">📧 Monday brief</span>
+          <span class="action-chip db">🗄️ Metrics log</span>
+          <span class="action-chip brief">📋 Coach alert</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="agent-panel" id="agent-6">
+    <div class="agent-card">
+      <div class="agent-card-left">
+        <div class="agent-trigger">💰 Trigger: Coach marks "fundraise track" OR $200k ARR threshold crossed</div>
+        <h3>Fundraise Readiness</h3>
+        <p class="agent-desc">Continuous readiness tracking so prep isn't a scramble when it matters. Coach always reviews before the founder sees the output. Fundraise narrative is too high-stakes to go direct. Silently running in the background once activated.</p>
+        <div class="agent-rules">
+          <div class="agent-rule always"><span class="rule-icon">✓</span>6-dimension readiness score updated each sprint</div>
+          <div class="agent-rule always"><span class="rule-icon">✓</span>Coach review always happens before founder access</div>
+          <div class="agent-rule always"><span class="rule-icon">✓</span>Investor list of 20-30 targets with specific rationale</div>
+          <div class="agent-rule never"><span class="rule-icon">✗</span>Never tells the founder "you're ready to raise"</div>
+          <div class="agent-rule never"><span class="rule-icon">✗</span>Never contacts investors. Never fabricates metrics.</div>
+        </div>
+      </div>
+      <div class="output-box">
+        <h4>Autonomous Actions</h4>
+        <div class="output-item">Sprint readiness update → coach email for review</div>
+        <div class="output-item">$200k ARR trigger → readiness score automatically generated</div>
+        <div class="output-item">Investor list + outreach paragraph → coach-gated delivery</div>
+        <div class="output-item">Readiness score written to Founder Memory each sprint</div>
+        <div class="action-chips">
+          <span class="action-chip email">📧 Coach readiness email</span>
+          <span class="action-chip db">🗄️ Score log</span>
+          <span class="action-chip brief">📋 Coach-gated output</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="hr"></div>
+
+<!-- ROUTER -->
+<div class="section" id="router">
+  <div class="eyebrow reveal">The Human-AI Handoff Protocol</div>
+  <h2 class="section-title reveal">Every input passes through the Router first. No exceptions.</h2>
+  <p class="section-sub reveal">The most critical architectural decision in the stack. Four tiers. Decided in milliseconds before any agent responds. Protects coach authority. Escalates risks. Keeps the right things moving at speed.</p>
+
+  <div class="router-grid reveal">
+    <div class="router-tier autonomous">
+      <div class="router-tier-header">
+        <div class="router-dot"></div>
+        <h4>Autonomous — coach never notified</h4>
+      </div>
+      <ul class="router-items">
+        <li>Technical/product implementation questions</li>
+        <li>Distribution tactics within coach-approved direction</li>
+        <li>Individual customer signal interpretation</li>
+        <li>Draft copy, outreach, pitch language</li>
+        <li>Metric interpretation within a sprint</li>
+        <li>Build decisions (ship / defer / never)</li>
+      </ul>
+    </div>
+
+    <div class="router-tier queue">
+      <div class="router-tier-header">
+        <div class="router-dot"></div>
+        <h4>Queue — flagged for next session</h4>
+      </div>
+      <ul class="router-items">
+        <li>Same blocker category 3+ times in a sprint</li>
+        <li>Sprint goals &lt;30% at Day 7</li>
+        <li>3+ signals contradicting the same hypothesis</li>
+        <li>2 consecutive weeks below 20% MoM floor</li>
+        <li>No customer conversation in 10 days</li>
+        <li>Founder asks "should I pivot?"</li>
+        <li>Scope creep attempts 3+ times</li>
+      </ul>
+    </div>
+
+    <div class="router-tier interrupt">
+      <div class="router-tier-header">
+        <div class="router-dot"></div>
+        <h4>Interrupt — coach SMS within 60 seconds</h4>
+      </div>
+      <ul class="router-items">
+        <li>Emotional distress signals in founder language</li>
+        <li>Co-founder conflict described</li>
+        <li>Legal, financial, or compliance language</li>
+        <li>Pilot customer churned</li>
+        <li>Competitor raised or launched strategically</li>
+      </ul>
+    </div>
+
+    <div class="router-tier hardstop">
+      <div class="router-tier-header">
+        <div class="router-dot"></div>
+        <h4>Hard Stop — agent will not engage</h4>
+      </div>
+      <ul class="router-items">
+        <li>Legal or financial commitments</li>
+        <li>Hiring, firing, equity decisions</li>
+        <li>"Just decide for me"</li>
+        <li>Future market predictions as fact</li>
+        <li>Investor relationship actions</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="router-principle reveal">
+    <strong>The handoff principle:</strong> Never "I can't help with that." Always: <em>"This is a call for your coach. I've flagged it with full context. Here's what you can do right now that won't be wasted motion regardless of what they decide."</em>
+  </div>
+</div>
+
+<div class="hr"></div>
+
+<!-- MILESTONES -->
+<div class="section" id="milestones">
+  <div class="eyebrow reveal">Milestone Gates</div>
+  <h2 class="section-title reveal">Agents calibrate to the gate. Different stage, different action.</h2>
+  <p class="section-sub reveal">Every agent knows the team's current gate. Advice, channel selection, and escalation thresholds all shift based on where the founder is in the milestone framework.</p>
+
+  <div class="milestone-track reveal">
+    <div class="milestone-line"></div>
+    <div class="milestone-item">
+      <div class="milestone-dot active">1</div>
+      <div class="milestone-body">
+        <div class="milestone-header"><h4>Value Baseline</h4><span class="milestone-gate">value_baseline</span></div>
+        <div class="milestone-target">Target: Within 12 weeks</div>
+        <p class="milestone-desc">ICP defined. 10 discovery interviews completed. Value prop tested verbally. MVP scope locked. Prototype exists.</p>
+        <div class="milestone-agents"><span class="agent-chip">Build Advisor</span><span class="agent-chip">Customer Signal Processor</span><span class="agent-chip">Blocker Resolver</span></div>
+      </div>
+    </div>
+    <div class="milestone-item">
+      <div class="milestone-dot future">2</div>
+      <div class="milestone-body">
+        <div class="milestone-header"><h4>First Paying Customer</h4><span class="milestone-gate">first_paying_customer</span></div>
+        <div class="milestone-target">Target: By week 24 — benchmark 40-70 days from VB</div>
+        <p class="milestone-desc">Real money exchanged. Pricing defined. Onboarding documented. First customer feedback collected.</p>
+        <div class="milestone-agents"><span class="agent-chip">Distribution Advisor</span><span class="agent-chip">Customer Signal Processor</span><span class="agent-chip">Blocker Resolver</span></div>
+      </div>
+    </div>
+    <div class="milestone-item">
+      <div class="milestone-dot future">3</div>
+      <div class="milestone-body">
+        <div class="milestone-header"><h4>$10k ARR</h4><span class="milestone-gate">x_paying → 10x_paying</span></div>
+        <div class="milestone-target">Target: By week 36 — 20% MoM growth floor activates here</div>
+        <p class="milestone-desc">Repeatability demonstrated. Sales process documented. Primary channel identified. LTV/CAC &gt;3:1.</p>
+        <div class="milestone-agents"><span class="agent-chip">Metric Narrator</span><span class="agent-chip">Distribution Advisor</span><span class="agent-chip">Customer Signal Processor</span></div>
+      </div>
+    </div>
+    <div class="milestone-item">
+      <div class="milestone-dot future">4</div>
+      <div class="milestone-body">
+        <div class="milestone-header"><h4>$1M ARR</h4><span class="milestone-gate">1m_arr</span></div>
+        <div class="milestone-target">Target: Under 18 months — requires ~65% MoM from $10k ARR</div>
+        <p class="milestone-desc">Scale-ready. Churn &lt;5%, NPS &gt;40. Fundraise active or default-alive. Full agent stack engaged.</p>
+        <div class="milestone-agents"><span class="agent-chip">Fundraise Readiness</span><span class="agent-chip">Metric Narrator</span><span class="agent-chip">Portfolio Signal</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div style="margin-top: 2rem;">
+    <h4 style="font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--slate); margin-bottom: 1rem;">Growth Math — From $10k ARR</h4>
+    <table class="grow-table">
+      <thead><tr><th>MoM Rate</th><th>Start</th><th>After 9 Months</th><th>Trajectory</th></tr></thead>
+      <tbody>
+        <tr><td>20% <span style="color:var(--slate);font-size:.75rem">(floor)</span></td><td>$10k</td><td>~$51k</td><td><div class="grow-bar"><div class="grow-bar-fill" style="width:5%;background:var(--slate-light)"></div></div></td></tr>
+        <tr><td>35%</td><td>$10k</td><td>~$134k</td><td><div class="grow-bar"><div class="grow-bar-fill" style="width:13%"></div></div></td></tr>
+        <tr><td>50%</td><td>$10k</td><td>~$385k</td><td><div class="grow-bar"><div class="grow-bar-fill" style="width:38%"></div></div></td></tr>
+        <tr><td class="hit">65% — top quartile</td><td>$10k</td><td class="hit">~$1M ARR ✓</td><td><div class="grow-bar"><div class="grow-bar-fill" style="width:100%"></div></div></td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="hr"></div>
+
+<!-- EVIDENCE -->
+<div class="section" id="evidence">
+  <div class="eyebrow reveal">Portfolio Evidence</div>
+  <h2 class="section-title reveal">29 months. 131 companies. Real data. This is what's possible.</h2>
+  <p class="section-sub reveal">The agent stack is built around what we know works. Every design decision — the thresholds, the triggers, the escalation rules — is rooted in observed patterns from the Volta portfolio.</p>
+
+  <div class="stats-grid reveal">
+    <div class="stat-card"><span class="num orange">$39.9M</span><span class="lbl">Lifetime portfolio revenue</span></div>
+    <div class="stat-card"><span class="num orange">$1.77M</span><span class="lbl">Current MRR</span></div>
+    <div class="stat-card"><span class="num orange">44,904</span><span class="lbl">Total customers created</span></div>
+    <div class="stat-card"><span class="num">2,790</span><span class="lbl">Meeting transcripts captured</span></div>
+    <div class="stat-card"><span class="num">1,498</span><span class="lbl">Support interactions (12 months)</span></div>
+    <div class="stat-card"><span class="num">782</span><span class="lbl">Jobs created in the portfolio</span></div>
+  </div>
+
+  <div class="card reveal">
+    <h4 style="font-size:0.78rem;text-transform:uppercase;letter-spacing:0.1em;color:var(--slate);margin-bottom:1.1rem;">What high-touch support produces</h4>
+    <table class="bench-table">
+      <thead><tr><th>Company</th><th>Journey</th><th>Result</th><th>Signal</th></tr></thead>
+      <tbody>
+        <tr><td class="highlight">StudleyAI</td><td>value_baseline → 10x_paying</td><td class="highlight">69 days</td><td><span class="bench-badge exceptional">Exceptional</span></td></tr>
+        <tr><td class="highlight">Jestr</td><td>first_paying → x → 10x</td><td class="highlight">26 days total</td><td><span class="bench-badge exceptional">PMF signal</span></td></tr>
+        <tr><td class="highlight">Optiml</td><td>$0 → $128k ARR</td><td class="highlight">9 months, 589% growth</td><td><span class="bench-badge sustained">20%+ MoM sustained</span></td></tr>
+        <tr><td class="highlight">Carelynk</td><td>Bootstrapped</td><td class="highlight">$3.6M ARR, 6 people</td><td><span class="bench-badge fast">Bootstrapped exit</span></td></tr>
+        <tr><td class="highlight">Writing Battle</td><td>Bootstrapped</td><td class="highlight">$660k ARR, 2 people</td><td><span class="bench-badge fast">2-person exit</span></td></tr>
+      </tbody>
+    </table>
+    <p style="font-size:0.8rem;color:var(--slate);margin-top:1rem;line-height:1.6;">High-touch support (4-5 meetings per gate transition) correlates with successful progressions. Only 28 of 131 companies are in active 1:1 coaching. The agent stack multiplies coach reach across all 131 — with no additional headcount.</p>
+  </div>
+</div>
+
+<div class="hr"></div>
+
+<!-- DON'T BUILD -->
+<div class="section">
+  <div class="eyebrow reveal">Design Discipline</div>
+  <h2 class="section-title reveal">What we deliberately will not build.</h2>
+  <p class="section-sub reveal">The hardest decisions are what to leave out. The wrong agent is worse than no agent. These features are explicitly off the table.</p>
+  <div class="dont-grid reveal">
+    <div class="dont-item"><h5>Goal-Setting Agent</h5><p>Sprint goals are set by humans in a coaching conversation. An AI setting goals transfers coach authority to the system.</p></div>
+    <div class="dont-item"><h5>Daily Check-Ins</h5><p>Becomes surveillance within 2 weeks. Trains founders to consume content, not take action. Weekly cadence only.</p></div>
+    <div class="dont-item"><h5>Competitive Intelligence Monitor</h5><p>Anxiety spirals pre-PMF. Attention belongs on customers, not competitors who don't matter yet.</p></div>
+    <div class="dont-item"><h5>Investor Relationship Manager</h5><p>AI outreach to investors is detectable and destroys the relationship. The agent prepares — the human sends.</p></div>
+    <div class="dont-item"><h5>Hiring Agent</h5><p>First hire is a coach-level strategic decision. Pre-PMF hiring is usually a mistake an agent would enable.</p></div>
+    <div class="dont-item"><h5>Pivot Decision Agent</h5><p>Meta-principle: if an agent frees a founder from a difficult conversation with their coach — don't build it.</p></div>
+  </div>
+</div>
+
+<div class="hr"></div>
+
+<!-- ROADMAP -->
+<div class="section" id="roadmap">
+  <div class="eyebrow reveal">Build Roadmap</div>
+  <h2 class="section-title reveal">4 phases. Maximum early value. Phase 4 earns its complexity.</h2>
+  <p class="section-sub reveal">Phase 1 ships daily value immediately. Each phase builds on the foundation before it. Phase 4 requires multi-team live data and comes last by design.</p>
+
+  <div class="roadmap-grid reveal">
+    <div class="roadmap-phase phase1">
+      <div class="phase-num">Phase 1 — Foundation</div>
+      <div class="phase-title">Immediate daily value</div>
+      <ul class="phase-items">
+        <li>Founder Memory + Supabase schema</li>
+        <li>Router + Escalation Engine</li>
+        <li>Blocker Resolver (11pm agent)</li>
+        <li>Skills: founder-memory, blocker-resolver, router</li>
+        <li>Email + SMS delivery live</li>
+      </ul>
+      <span class="phase-status">✓ In Progress</span>
+    </div>
+    <div class="roadmap-phase phase2">
+      <div class="phase-num">Phase 2 — Coaching Loop</div>
+      <div class="phase-title">Coach-visible impact</div>
+      <ul class="phase-items">
+        <li>Customer Signal Processor</li>
+        <li>Metric Narrator (Monday auto-delivery)</li>
+        <li>Sprint Prep (T-48hrs auto-brief)</li>
+        <li>Voice agent for sprint feedback</li>
+        <li>Skills: signal-mapper, metric-narrator, sprint-prep</li>
+      </ul>
+      <span class="phase-status">Next</span>
+    </div>
+    <div class="roadmap-phase phase3">
+      <div class="phase-num">Phase 3 — Specialists</div>
+      <div class="phase-title">Needs 2-3 sprints of context</div>
+      <ul class="phase-items">
+        <li>Distribution Advisor + D7 check-in</li>
+        <li>Build Advisor + scope enforcement</li>
+        <li>Fundraise Readiness + coach gate</li>
+        <li>Skills: distribution, build, fundraise</li>
+      </ul>
+      <span class="phase-status">Pending</span>
+    </div>
+    <div class="roadmap-phase phase4">
+      <div class="phase-num">Phase 4 — Portfolio</div>
+      <div class="phase-title">Needs multi-team data</div>
+      <ul class="phase-items">
+        <li>Portfolio Signal + weekly coach email</li>
+        <li>Milestone Tracker + gate notifications</li>
+        <li>Anonymised peer benchmarks</li>
+        <li>Skills: portfolio-signal, milestone-tracker</li>
+      </ul>
+      <span class="phase-status">Pending</span>
+    </div>
+  </div>
+</div>
+
+<div class="hr"></div>
+
+<!-- CTA -->
+<div class="cta-block reveal">
+  <div class="eyebrow" style="display:flex;justify-content:center;">The Bottom Line</div>
+  <h2>Coach quality, at scale.<br>334 hours covered. Full velocity.</h2>
+  <p>The agent stack doesn't try to be the coach. It fills every hour between sessions with the right support — autonomous, context-aware, and always backing up the coach's direction. Emails fired. Texts sent. Voice calls triggered. Records updated. Founders moving.</p>
+  <div style="display:flex;justify-content:center;gap:2.5rem;margin-top:2rem;flex-wrap:wrap;">
+    <div style="text-align:center;"><div style="font-size:1.7rem;font-weight:800;color:var(--orange)">6 coaches</div><div style="font-size:0.75rem;color:var(--slate);text-transform:uppercase;letter-spacing:.08em">current capacity</div></div>
+    <div style="font-size:1.5rem;color:var(--slate);align-self:center">→</div>
+    <div style="text-align:center;"><div style="font-size:1.7rem;font-weight:800;color:var(--green)">131 companies</div><div style="font-size:0.75rem;color:var(--slate);text-transform:uppercase;letter-spacing:.08em">fully supported</div></div>
+    <div style="font-size:1.5rem;color:var(--slate);align-self:center">→</div>
+    <div style="text-align:center;"><div style="font-size:1.7rem;font-weight:800;color:var(--purple)">0 extra headcount</div><div style="font-size:0.75rem;color:var(--slate);text-transform:uppercase;letter-spacing:.08em">to deliver it</div></div>
+  </div>
+</div>
+
+<footer>
+  Volta AI Agent Stack — Confidential Internal Overview · Built by Jaco Burger · February 2026
+</footer>
+
+<script>
+  function toggleArch(id) {
+    document.getElementById(id).classList.toggle('open');
+  }
+
+  function showAgent(index) {
+    document.querySelectorAll('.agent-tab').forEach((tab, i) => tab.classList.toggle('active', i === index));
+    document.querySelectorAll('.agent-panel').forEach((panel, i) => panel.classList.toggle('active', i === index));
+  }
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) entry.target.classList.add('visible');
+    });
+  }, { threshold: 0.07 });
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+</script>
+
+</body>
+</html>
